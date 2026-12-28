@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartMix Dashboard</title>
+  <style>
+    :root {
+      --bg: #0c1017;
+      --surface: #141b26;
+      --surface-2: #1c2534;
+      --border: #2a374d;
+      --text: #eef3fa;
+      --muted: #93a4bc;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 64px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 600; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { color: #fca5a5; }
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .stat-val { font-size: 15px; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 7px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
+    .dot.on { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .panel-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .rule-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .rule-card.matched { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(34, 197, 94, .25); }
+    .rule-top { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .rule-name { flex: 1 1 180px; font-weight: 600; }
+    input[type="text"], input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 13px;
+    }
+    input[type="file"] {
+      max-width: 100%;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .prio { width: 72px; }
+    .conds { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cond {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .vols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .vols { grid-template-columns: 1fr; } }
+    .vol-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .vol-box label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .vol-box input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+    }
+    .chip button { padding: 0 3px; border: 0; background: none; color: var(--muted); font-size: 14px; line-height: 1; }
+    .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-row input[type="text"] { flex: 1 1 160px; }
+    .session { margin-bottom: 12px; }
+    .session-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .session-exe { font-family: ui-monospace, monospace; }
+    .bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .bar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+    .timing { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .timing label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    .toast { font-size: 13px; color: var(--ok); min-width: 72px; }
+    details textarea {
+      width: 100%;
+      height: 240px;
+      margin-top: 10px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>SmartMix</h1>
+        <div class="sub">Per-app Windows volume rules &amp; live session state</div>
+      </div>
+      <div class="actions">
+        <span class="toast" id="toast"></span>
+        <button id="pauseBtn" onclick="togglePause()">Pause Auto-Mix</button>
+        <button class="primary" onclick="saveConfig()">Save Rules</button>
+      </div>
+    </header>
+
+    <section class="status-bar" id="statusBar"></section>
+
+    <div class="grid">
+      <div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Priority Rules</h2>
+            <button onclick="addRule()">+ Add Rule</button>
+          </div>
+          <div id="rulesList"></div>
+        </section>
+
+        <section class="panel">
+          <details>
+            <summary style="cursor:pointer; font-size:13px; color:var(--muted);">Raw rules.json editor</summary>
+            <textarea id="rawJson" onchange="applyRawJson()"></textarea>
+          </details>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel">
+          <div class="panel-head"><h2>Game Executables</h2></div>
+          <div class="chips" id="exeChips"></div>
+          <div class="add-row">
+            <input type="text" id="newExe" placeholder="e.g. cs2.exe" onkeydown="if(event.key==='Enter')addExe()" />
+            <button onclick="addExe()">Add</button>
+          </div>
+          <div class="add-row" style="margin-top:10px;">
+            <input type="file" id="vdfFile" accept=".vdf" />
+            <button onclick="uploadVdf()">Scan VDF</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Polling &amp; Hold</h2></div>
+          <div class="timing">
+            <label>Poll (ms)
+              <input type="number" id="pollMs" min="150" max="5000" step="50" onchange="syncTiming()" />
+            </label>
+            <label>Discord hold (s)
+              <input type="number" id="holdSec" min="0" max="30" step="0.5" onchange="syncTiming()" />
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Active Audio Sessions</h2></div>
+          <div id="sessionsList"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_KEYS = [
+      { key: "discord.exe", label: "Discord" },
+      { key: "__game__", label: "Game" },
+      { key: "__media__", label: "Media" }
+    ];
+    const FLAG_KEYS = [
+      { key: "game_active", label: "Game" },
+      { key: "discord_call", label: "Discord Call" },
+      { key: "media_active", label: "Media Dock" }
+    ];
+
+    let cfg = null;
+    let latestState = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function flash(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      clearTimeout(flash._t);
+      flash._t = setTimeout(() => { el.textContent = ""; }, 2200);
+    }
+
+    async function init() {
+      const res = await fetch("/api/config");
+      cfg = await res.json();
+      cfg.rules = cfg.rules || [];
+      cfg.game_executables = cfg.game_executables || [];
+      renderConfig();
+      if (!init._started) {
+        init._started = true;
+        await pollState();
+        setInterval(pollState, 1000);
+      }
+    }
+
+    function renderConfig() {
+      document.getElementById("pauseBtn").textContent = cfg.paused ? "Resume Auto-Mix" : "Pause Auto-Mix";
+      document.getElementById("pollMs").value = cfg.poll_interval_ms ?? 400;
+      document.getElementById("holdSec").value = cfg.discord_hold_seconds ?? 4;
+      document.getElementById("rawJson").value = JSON.stringify(cfg, null, 2);
+
+      const chips = document.getElementById("exeChips");
+      chips.innerHTML = cfg.game_executables.length
+        ? cfg.game_executables.map((exe, i) => `
+            <span class="chip">${esc(exe)}<button title="Remove" onclick="removeExe(${i})">&times;</button></span>
+          `).join("")
+        : `<span class="sub">No game executables configured yet.</span>`;
+
+      const sorted = [...cfg.rules].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+      const matchedName = latestState?.matched_rule;
+      document.getElementById("rulesList").innerHTML = sorted.map((rule) => {
+        const idx = cfg.rules.indexOf(rule);
+        const when = rule.when || {};
+        const vols = rule.volumes || {};
+        const isMatched = !cfg.paused && matchedName && rule.name === matchedName;
+        return `
+          <div class="rule-card ${isMatched ? "matched" : ""}">
+            <div class="rule-top">
+              <input class="rule-name" type="text" value="${esc(rule.name)}" onchange="cfg.rules[${idx}].name = this.value; syncRaw();" />
+              <label class="sub">Priority <input class="prio" type="number" value="${rule.priority ?? 0}" onchange="cfg.rules[${idx}].priority = Number(this.value); renderConfig();" /></label>
+              <button class="danger" onclick="removeRule(${idx})">Remove</button>
+            </div>
+            <div class="conds">
+              ${FLAG_KEYS.map(f => `
+                <label class="cond">
+                  <input type="checkbox" ${when[f.key] ? "checked" : ""} onchange="toggleCond(${idx}, '${f.key}', this.checked)" />
+                  ${f.label}
+                </label>
+              `).join("")}
+            </div>
+            <div class="vols">
+              ${TARGET_KEYS.map(t => {
+                const val = vols[t.key] ?? "";
+                const num = val === "" ? 0 : Number(val);
+                return `
+                  <div class="vol-box">
+                    <label><span>${t.label}</span><span>${val === "" ? "off" : num + "%"}</span></label>
+                    <input type="range" min="0" max="100" value="${num}" oninput="setRuleVol(${idx}, '${t.key}', this.value, this)" />
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleCond(idx, key, checked) {
+      cfg.rules[idx].when = cfg.rules[idx].when || {};
+      if (checked) cfg.rules[idx].when[key] = true;
+      else delete cfg.rules[idx].when[key];
+      syncRaw();
+    }
+
+    function setRuleVol(idx, key, value, inputEl) {
+      cfg.rules[idx].volumes = cfg.rules[idx].volumes || {};
+      cfg.rules[idx].volumes[key] = Number(value);
+      const labelSpan = inputEl.parentElement.querySelector("label span:last-child");
+      if (labelSpan) labelSpan.textContent = `${value}%`;
+      syncRaw();
+    }
+
+    function addRule() {
+      cfg.rules.push({
+        name: "Custom Rule",
+        priority: 50,
+        when: { media_active: true },
+        volumes: { "__media__": 70 }
+      });
+      renderConfig();
+    }
+
+    function removeRule(idx) {
+      cfg.rules.splice(idx, 1);
+      renderConfig();
+    }
+
+    function addExe() {
+      const inp = document.getElementById("newExe");
+      const val = inp.value.trim().toLowerCase();
+      if (!val) return;
+      if (!cfg.game_executables.includes(val)) cfg.game_executables.push(val);
+      inp.value = "";
+      renderConfig();
+    }
+
+    function removeExe(idx) {
+      cfg.game_executables.splice(idx, 1);
+      renderConfig();
+    }
+
+    async function uploadVdf() {
+      const input = document.getElementById("vdfFile");
+      if (!input.files?.length) return flash("Pick libraryfolders.vdf");
+      const fd = new FormData();
+      fd.append("file", input.files[0]);
+      const res = await fetch("/api/steam/scan-vdf", { method: "POST", body: fd });
+      if (!res.ok) return flash("VDF scan failed");
+      const data = await res.json();
+      await init();
+      flash(`Added ${data.added_count} exes`);
+    }
+
+    function syncTiming() {
+      cfg.poll_interval_ms = Number(document.getElementById("pollMs").value) || 400;
+      cfg.discord_hold_seconds = Number(document.getElementById("holdSec").value) || 0;
+      syncRaw();
+    }
+
+    function syncRaw() {
+      document.getElementById("rawJson").value = JSON.stringify(cfg, null, 2);
+    }
+
+    function applyRawJson() {
+      try {
+        cfg = JSON.parse(document.getElementById("rawJson").value);
+        renderConfig();
+        flash("JSON loaded");
+      } catch {
+        flash("Invalid JSON");
+      }
+    }
+
+    async function togglePause() {
+      cfg.paused = !cfg.paused;
+      renderConfig();
+      await saveConfig();
+    }
+
+    async function saveConfig() {
+      syncTiming();
+      const res = await fetch("/api/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cfg)
+      });
+      if (res.ok) flash("Saved");
+    }
+
+    async function pollState() {
+      const res = await fetch("/api/state");
+      latestState = await res.json();
+      const f = latestState.flags || {};
+      const paused = !!cfg?.paused;
+      const mediaLabel = f.media_exe || (f.media_active ? "Playing" : "Idle");
+
+      document.getElementById("statusBar").innerHTML = `
+        <div class="stat"><div class="stat-label">Active Rule</div><div class="stat-val"><span class="dot ${paused ? "warn" : (latestState.matched_rule ? "on" : "")}"></span>${esc(paused ? "Paused" : (latestState.matched_rule || "None"))}</div></div>
+        <div class="stat"><div class="stat-label">Media Dock</div><div class="stat-val"><span class="dot ${f.media_active ? "on" : ""}"></span>${esc(mediaLabel)}</div></div>
+        <div class="stat"><div class="stat-label">Discord Call</div><div class="stat-val"><span class="dot ${f.discord_call ? "on" : ""}"></span>${f.discord_call ? "Active" : "Idle"}</div></div>
+        <div class="stat"><div class="stat-label">Game</div><div class="stat-val"><span class="dot ${f.game_active ? "on" : ""}"></span>${esc(f.active_game_exe || "None")}</div></div>
+      `;
+
+      const sessions = latestState.sessions || [];
+      document.getElementById("sessionsList").innerHTML = sessions.length
+        ? sessions.map(s => `
+            <div class="session">
+              <div class="session-top">
+                <span class="session-exe">${esc(s.exe)}</span>
+                <span class="sub">${s.volume}%${s.active ? " · active" : ""}</span>
+              </div>
+              <div class="bar"><div style="width:${Math.max(0, Math.min(100, s.volume ?? 0))}%"></div></div>
+            </div>
+          `).join("")
+        : `<div class="sub">No audio sessions detected.</div>`;
+    }
+
+    init();
+  </script>
+</body>
+</html>

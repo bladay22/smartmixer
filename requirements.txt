@@ -1,0 +1,9 @@
+comtypes
+fastapi
+pillow
+psutil
+pystray
+pycaw
+python-multipart
+uvicorn
+winsdk

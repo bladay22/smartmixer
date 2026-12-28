@@ -1,0 +1,38 @@
+{
+  "paused": false,
+  "poll_interval_ms": 400,
+  "discord_hold_seconds": 4.0,
+  "app_aliases": {
+    "spotify": "spotify.exe",
+    "firefox": "firefox.exe",
+    "msedge": "msedge.exe",
+    "chrome": "chrome.exe"
+  },
+  "game_executables": [],
+  "rules": [
+    {
+      "name": "Game + Discord Call",
+      "priority": 100,
+      "when": { "game_active": true, "discord_call": true },
+      "volumes": { "discord.exe": 100, "__game__": 50, "__media__": 30 }
+    },
+    {
+      "name": "Game + Media",
+      "priority": 80,
+      "when": { "game_active": true, "media_active": true },
+      "volumes": { "__game__": 100, "__media__": 50 }
+    },
+    {
+      "name": "Discord Call + Media",
+      "priority": 60,
+      "when": { "discord_call": true, "media_active": true },
+      "volumes": { "__media__": 30 }
+    },
+    {
+      "name": "Solo Media",
+      "priority": 10,
+      "when": { "media_active": true },
+      "volumes": { "__media__": 100 }
+    }
+  ]
+}
